@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Report: Fertilizer Market Analysis (2017-2026)</title>
+<!-- Dependencies -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; color: #1e293b; transition: all 0.3s ease; }
+.card { background: white; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #e2e8f0; }
+.gradient-text { background: linear-gradient(to right, #1e40af, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.table-container::-webkit-scrollbar { height: 8px; }
+.table-container::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+.table-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+.progress-bar-striped { background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent); background-size: 1rem 1rem; }
+</style>
+</head>
+<body class="p-4 md:p-8">
+
+<div class="max-w-7xl mx-auto">
+<!-- Header -->
+<header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 border-b-4 border-blue-600 pb-4 gap-4">
+<div>
+<h1 class="text-3xl md:text-4xl font-bold text-gray-900 gradient-text" data-i18n="mainTitle">รายงานวิเคราะห์เชิงยุทธศาสตร์: ตลาดปุ๋ยเคมีฉบับบูรณาการ</h1>
+<p class="text-lg text-gray-600 mt-2"><span data-i18n="subTitle">ข้อมูลวิกฤตการณ์โลก แหล่งนำเข้า และผลกระทบต่อไทย</span> | <span class="font-semibold text-blue-600">2560 - 2569</span></p>
+</div>
+<button onclick="toggleLanguage()" class="bg-gray-800 hover:bg-gray-900 text-white px-6 py-3 rounded-xl font-medium transition flex items-center gap-2 shadow-xl no-print">
+<i class="fas fa-language text-xl"></i> <span id="langBtnText">EN / English</span>
+</button>
+</header>
+
+<!-- SECTION 1: PRICE TRENDS -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div class="card border-t-4 border-indigo-500">
+<h2 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-chart-line text-indigo-500"></i> <span data-i18n="chart1Title">1. แนวโน้มราคา "แม่ปุ๋ยหลัก" (Urea, DAP, MOP)</span></h2>
+<div class="relative h-[300px] w-full"><canvas id="rawTrendChart"></canvas></div>
+</div>
+<div class="card border-t-4 border-emerald-500">
+<h2 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-seedling text-emerald-500"></i> <span data-i18n="chartMixedTitle">2. แนวโน้มราคา "ปุ๋ยสูตรผสมยอดนิยม" ในไทย</span></h2>
+<div class="relative h-[300px] w-full"><canvas id="mixedTrendChart"></canvas></div>
+</div>
+</div>
+
+<!-- SECTION 2: IMPORT SOURCES (N, P, K) -->
+<div class="card border-t-4 border-orange-500 bg-orange-50/10">
+<h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-orange-800"><i class="fas fa-ship"></i> <span data-i18n="importTitle">3. สัดส่วนและแหล่งที่มาการนำเข้าแม่ปุ๋ยของประเทศไทย</span></h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-white p-4 rounded-xl shadow-sm border border-orange-100 flex flex-col items-center">
+<h3 class="font-bold text-blue-800 mb-2" data-i18n="impLabelU">ไนโตรเจน: UREA (46-0-0)</h3>
+<div class="relative h-44 w-full"><canvas id="importUreaChart"></canvas></div>
+<p class="text-[10px] text-gray-500 mt-4 text-center" data-i18n="importUreaNote">*พึ่งพาตะวันออกกลางสูง เสี่ยงต่อวิกฤตช่องแคบฮอร์มุซ</p>
+</div>
+<div class="bg-white p-4 rounded-xl shadow-sm border border-orange-100 flex flex-col items-center">
+<h3 class="font-bold text-green-800 mb-2" data-i18n="impLabelD">ฟอสฟอรัส: DAP (18-46-0)</h3>
+<div class="relative h-44 w-full"><canvas id="importDapChart"></canvas></div>
+<p class="text-[10px] text-gray-500 mt-4 text-center" data-i18n="importDapNote">*จีนระงับส่งออกถาวรถึงปี 69 ทำให้แหล่งหลักตึงตัว</p>
+</div>
+<div class="bg-white p-4 rounded-xl shadow-sm border border-orange-100 flex flex-col items-center">
+<h3 class="font-bold text-pink-800 mb-2" data-i18n="impLabelM">โพแทสเซียม: MOP (0-0-60)</h3>
+<div class="relative h-44 w-full"><canvas id="importMopChart"></canvas></div>
+<p class="text-[10px] text-gray-500 mt-4 text-center" data-i18n="importMopNote">*กระทบหนักจากการคว่ำบาตรรัสเซียและเบลารุส</p>
+</div>
+</div>
+</div>
+
+<!-- SECTION 3: CRISIS ANALYSIS BY FORMULA (FIXED TRANSLATION) -->
+<div class="card border-t-4 border-red-500 bg-red-50/10">
+<h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-red-800"><i class="fas fa-microscope"></i> <span data-i18n="crisisTitle">4. วิเคราะห์เจาะลึกผลกระทบวิกฤตการณ์โลกต่อแม่ปุ๋ยแต่ละประเภท</span></h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Urea Analysis -->
+<div class="bg-white p-5 rounded-2xl border border-red-100 shadow-sm">
+<h3 class="font-bold text-blue-800 mb-3 border-b pb-2">UREA (46-0-0)</h3>
+<div class="space-y-4 text-sm">
+<div>
+<p class="font-bold text-gray-700"><span data-i18n="crisisC">ความขัดแย้ง:</span></p>
+<p class="text-gray-600" data-i18n="uCrisisDetailC">วิกฤตช่องแคบฮอร์มุซขัดขวางการส่งออก (25% ของโลก), ต้นทุน LNG สูงขึ้นดันราคาผลิต</p>
+</div>
+<div>
+<p class="font-bold text-gray-700"><span data-i18n="crisisI">ผลกระทบ:</span></p>
+<p class="text-gray-600" data-i18n="uCrisisDetailI">อุปทานโลกตึงตัวรุนแรงในปี 2569 เสี่ยงขาดแคลนชั่วคราวในไทยที่พึ่งพานำเข้าสูง</p>
+</div>
+</div>
+</div>
+<!-- DAP Analysis -->
+<div class="bg-white p-5 rounded-2xl border border-red-100 shadow-sm">
+<h3 class="font-bold text-green-800 mb-3 border-b pb-2">DAP (18-46-0)</h3>
+<div class="space-y-4 text-sm">
+<div>
+<p class="font-bold text-gray-700"><span data-i18n="crisisC">ความขัดแย้ง:</span></p>
+<p class="text-gray-600" data-i18n="dCrisisDetailC">จีนระงับส่งออกถาวรถึงปี 69 เพื่อเสถียรภาพอาหารในประเทศ และราคา Sulfur พุ่งเท่าตัว</p>
+</div>
+<div>
+<p class="font-bold text-gray-700"><span data-i18n="crisisI">ผลกระทบ:</span></p>
+<p class="text-gray-600" data-i18n="dCrisisDetailI">ดันราคา DAP ในเอเชียแตะ $850+ ต่อตัน ซึ่งเป็นสถิติใหม่ในรอบหลายปี</p>
+</div>
+</div>
+</div>
+<!-- MOP Analysis -->
+<div class="bg-white p-5 rounded-2xl border border-red-100 shadow-sm">
+<h3 class="font-bold text-pink-800 mb-3 border-b pb-2">MOP (0-0-60)</h3>
+<div class="space-y-4 text-sm">
+<div>
+<p class="font-bold text-gray-700"><span data-i18n="crisisC">ความขัดแย้ง:</span></p>
+<p class="text-gray-600" data-i18n="mCrisisDetailC">สงครามรัสเซีย-ยูเครน และการคว่ำบาตรเบลารุส ตัดอุปทานโลกมหาศาล</p>
+</div>
+<div>
+<p class="font-bold text-gray-700"><span data-i18n="crisisI">ผลกระทบ:</span></p>
+<p class="text-gray-600" data-i18n="mCrisisDetailI">ราคาปรับฐานช้าที่สุด พีคสูงสุดในปี 2565 (+96%) และยังทรงตัวสูงต่อเนื่อง</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 4: DATA TABLE -->
+<div class="card border-t-4 border-blue-500">
+<h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-blue-800"><i class="fas fa-table"></i> <span data-i18n="tableTitle">5. ตารางเปรียบเทียบราคาขายปลีกรายปี (บาท/ตัน)</span></h2>
+<div class="table-container overflow-x-auto rounded-xl border border-gray-200">
+<table class="min-w-full text-xs text-left text-gray-700 whitespace-nowrap">
+<thead class="bg-gray-100 font-bold border-b text-gray-800">
+<tr>
+<th class="px-4 py-3" data-i18n="thYear">ปี (พ.ศ.)</th>
+<th class="px-2 py-3 text-center border-l bg-blue-50">46-0-0</th>
+<th class="px-2 py-3 text-center border-l bg-green-50">18-46-0</th>
+<th class="px-2 py-3 text-center border-l bg-pink-50">0-0-60</th>
+<th class="px-2 py-3 text-center border-l">21-0-0</th>
+<th class="px-2 py-3 text-center border-l">16-20-0</th>
+<th class="px-2 py-3 text-center border-l">16-16-16</th>
+<th class="px-2 py-3 text-center border-l">15-15-15</th>
+<th class="px-2 py-3 text-center border-l">13-13-21</th>
+</tr>
+</thead>
+<tbody id="tableBody" class="divide-y divide-gray-200 bg-white"></tbody>
+</table>
+</div>
+</div>
+
+<!-- SECTION 5: CONSTRAINTS & CROP IMPACT -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div class="card border-t-4 border-red-500">
+<h2 class="text-xl font-bold mb-4 text-red-800 flex items-center gap-2"><i class="fas fa-industry"></i> <span data-i18n="constTitle">6. ข้อจำกัดการผลิตแม่ปุ๋ยในไทย</span></h2>
+<div class="space-y-3 text-sm">
+<p class="p-3 bg-gray-50 rounded-lg border-l-4 border-blue-500"><strong>UREA:</strong> <span data-i18n="constU">ขาดแคลนก๊าซธรรมชาติในเชิงพาณิชย์ และต้นทุนการลงทุนปิโตรเคมีสูง</span></p>
+<p class="p-3 bg-gray-50 rounded-lg border-l-4 border-green-500"><strong>DAP:</strong> <span data-i18n="constD">ไม่มีแหล่งเหมืองหินฟอสเฟตในประเทศ ต้องนำเข้า 100%</span></p>
+<p class="p-3 bg-gray-50 rounded-lg border-l-4 border-pink-500"><strong>MOP:</strong> <span data-i18n="constM">ติดปัญหาผลกระทบ EIA แม้จะมีแหล่งแร่แต่อีสาน</span></p>
+</div>
+</div>
+<div class="card border-t-4 border-amber-500">
+<h2 class="text-xl font-bold mb-4 text-amber-800 flex items-center gap-2"><i class="fas fa-wallet"></i> <span data-i18n="cropTitle">7. สัดส่วนต้นทุนค่าปุ๋ยต่อต้นทุนพืช</span></h2>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between text-sm mb-1"><span class="font-bold" data-i18n="crop1">ปาล์ม / ยางพารา</span><span class="text-red-600 font-bold">~40%</span></div>
+<div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden"><div class="bg-amber-600 h-3 rounded-full" style="width: 40%"></div></div>
+</div>
+<div>
+<div class="flex justify-between text-sm mb-1"><span class="font-bold" data-i18n="crop2">มันสำปะหลัง / ข้าวโพด</span><span class="text-amber-600 font-bold">~30%</span></div>
+<div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden"><div class="bg-amber-400 h-3 rounded-full" style="width: 30%"></div></div>
+</div>
+<div>
+<div class="flex justify-between text-sm mb-1"><span class="font-bold" data-i18n="crop3">ข้าว</span><span class="text-emerald-600 font-bold">~25%</span></div>
+<div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden"><div class="bg-emerald-500 h-3 rounded-full" style="width: 25%"></div></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 6: RISK TIMELINE & INDEX -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div class="card border-t-4 border-red-600">
+<h2 class="text-xl font-bold mb-4 text-red-900 flex items-center gap-2"><i class="fas fa-calendar-alt"></i> <span data-i18n="timeTitle">8. ปฏิทินความเสี่ยงและสต็อกไทย (2569)</span></h2>
+<div class="relative mt-12 h-20">
+<div class="flex h-10 rounded-lg overflow-hidden border border-gray-300 shadow-inner">
+<div class="bg-emerald-400 w-3/12 flex items-center justify-center text-[10px] font-bold text-white">Q1</div>
+<div class="bg-amber-400 progress-bar-striped w-3/12 flex items-center justify-center text-[10px] font-bold text-amber-900">Q2 (PEAK)</div>
+<div class="bg-red-500 progress-bar-striped w-3/12 flex items-center justify-center text-[10px] font-bold text-white">Q3 (RISK)</div>
+<div class="bg-gray-200 w-3/12 flex items-center justify-center text-[10px] font-bold text-gray-500">Q4</div>
+</div>
+<div class="absolute -top-8 left-[37%] flex flex-col items-center">
+<span class="bg-blue-600 text-white text-[9px] px-2 py-0.5 rounded shadow-sm" data-i18n="timePeak">ฤดูปลูกหลักเริ่ม</span>
+<div class="h-4 w-px bg-blue-600"></div>
+</div>
+<div class="absolute -bottom-10 left-[62%] flex flex-col items-center">
+<div class="h-4 w-px bg-red-600"></div>
+<span class="bg-red-600 text-white text-[9px] px-2 py-0.5 rounded shadow-sm text-center font-bold" data-i18n="timeEmpty">ส.ค. สต็อกเก่าหมด<br>(วิกฤตอุปทาน)</span>
+</div>
+</div>
+</div>
+<div class="card border-t-4 border-purple-500">
+<h2 class="text-xl font-bold mb-4 text-purple-800 flex items-center gap-2"><i class="fas fa-balance-scale"></i> <span data-i18n="indexTitle">9. ดัชนีราคาพืชผล vs ดัชนีราคาปุ๋ย</span></h2>
+<div class="relative h-[250px] w-full"><canvas id="indexChart"></canvas></div>
+</div>
+</div>
+
+<!-- SECTION 7: DATA REFERENCES -->
+<div class="card border-t-4 border-gray-500 bg-gray-50">
+<h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-gray-700"><i class="fas fa-book"></i> <span data-i18n="refTitle">แหล่งข้อมูลอ้างอิงและบทวิเคราะห์</span></h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-xs text-gray-600 leading-relaxed">
+<div class="bg-white p-4 rounded-xl border border-gray-200">
+<p class="font-bold text-red-600 mb-1">Thai Fertilizer Association (TFAS)</p>
+<p data-i18n="ref1D">"วิกฤติการณ์ปุ๋ยเคมีขาดแคลนและสถานการณ์ปุ๋ยเคมีของประเทศไทย" โดย สมาคมการค้าปุ๋ยและธุรกิจการเกษตรไทย (สถิติราคา หน้า 18, ข้อจำกัดการผลิต หน้า 21)</p>
+</div>
+<div class="bg-white p-4 rounded-xl border border-gray-200">
+<p class="font-bold text-blue-600 mb-1">Office of Agri Economics (OAE)</p>
+<p data-i18n="ref2D">สำนักงานเศรษฐกิจการเกษตร: ฐานข้อมูลต้นทุนการผลิตพืชเศรษฐกิจรายปี และดัชนีราคาสินค้าเกษตรที่เกษตรกรขายได้</p>
+</div>
+<div class="bg-white p-4 rounded-xl border border-gray-200">
+<p class="font-bold text-orange-600 mb-1">Thai Customs Department</p>
+<p data-i18n="ref3D">กรมศุลกากร: รายงานสถิติการนำเข้าสินค้าปุ๋ยเคมีแยกตามรหัสพิกัดศุลกากร HS Code 3102-3105 และประเทศต้นทาง</p>
+</div>
+<div class="bg-white p-4 rounded-xl border border-gray-200">
+<p class="font-bold text-purple-600 mb-1">World Bank Commodity Markets</p>
+<p data-i18n="ref4D">World Bank Pink Sheet Data: ดัชนีราคาปุ๋ยเคมีในตลาดโลกและดัชนีราคาสินค้าโภคภัณฑ์เกษตรสากล</p>
+</div>
+<div class="bg-white p-4 rounded-xl border border-gray-200">
+<p class="font-bold text-emerald-600 mb-1">Global Market Intelligence</p>
+<p data-i18n="ref5D">S&P Global, ICIS, และ Green Gubre Group: บทวิเคราะห์สถานการณ์ช่องแคบฮอร์มุซ และแนวโน้มอุปทานปุ๋ยโลก 2568-2569</p>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+// --- Data Definitions ---
+const yearsTH = ['2560', '2561', '2562', '2563', '2564', '2565', '2566', '2567', '2568', '2569'];
+const yearsEN = ['2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+
+const rawFertilizers = [
+{ id: '46-0-0', label: '46-0-0', color: '#3b82f6', data: [8500, 9000, 8800, 9000, 15058, 27262, 17500, 16000, 18500, 24300] },
+{ id: '18-46-0', label: '18-46-0', color: '#10b981', data: [12500, 13000, 12800, 12000, 19215, 30696, 23000, 21500, 22000, 26400] },
+{ id: '0-0-60', label: '0-0-60', color: '#ec4899', data: [10500, 11000, 11500, 10000, 16334, 32055, 21000, 19500, 20000, 22000] }
+];
+
+const mixedFertilizers = [
+{ id: '21-0-0', label: '21-0-0', color: '#f59e0b', data: [5500, 6000, 5800, 6000, 8000, 17000, 11000, 9000, 10000, 12000] },
+{ id: '16-20-0', label: '16-20-0', color: '#14b8a6', data: [9500, 10000, 9800, 10000, 13000, 23500, 16000, 15000, 15500, 18000] },
+{ id: '16-16-16', label: '16-16-16', color: '#8b5cf6', data: [11000, 11500, 11200, 11500, 14000, 24500, 18000, 17000, 18000, 21000] },
+{ id: '15-15-15', label: '15-15-15', color: '#ef4444', data: [12500, 13000, 12800, 13000, 15500, 28000, 20000, 19000, 19500, 23000] },
+{ id: '13-13-21', label: '13-13-21', color: '#64748b', data: [13500, 14000, 13800, 14000, 17000, 30500, 22000, 21000, 21500, 25000] }
+];
+
+const i18n = {
+th: {
+mainTitle: "รายงานวิเคราะห์เชิงยุทธศาสตร์: ตลาดปุ๋ยเคมีฉบับบูรณาการ",
+subTitle: "ข้อมูลวิกฤตการณ์โลก แหล่งนำเข้า และผลกระทบต่อไทย",
+chart1Title: "1. แนวโน้มราคา \"แม่ปุ๋ยหลัก\" (Urea, DAP, MOP)",
+chartMixedTitle: "2. แนวโน้มราคา \"ปุ๋ยสูตรผสมยอดนิยม\" ในไทย",
+importTitle: "3. สัดส่วนและแหล่งที่มาการนำเข้าแม่ปุ๋ยของประเทศไทย",
+impLabelU: "ไนโตรเจน: UREA (46-0-0)", impLabelD: "ฟอสฟอรัส: DAP (18-46-0)", impLabelM: "โพแทสเซียม: MOP (0-0-60)",
+importUreaNote: "*พึ่งพาตะวันออกกลางสูง เสี่ยงต่อวิกฤตช่องแคบฮอร์มุซ",
+importDapNote: "*จีนระงับส่งออกถาวรถึงปี 69 ทำให้แหล่งหลักตึงตัว",
+importMopNote: "*กระทบหนักจากการคว่ำบาตรรัสเซียและเบลารุส",
+crisisTitle: "4. วิเคราะห์เจาะลึกผลกระทบวิกฤตการณ์โลกต่อแม่ปุ๋ยแต่ละประเภท",
+crisisC: "ความขัดแย้ง:", crisisI: "ผลกระทบ:",
+uCrisisDetailC: "วิกฤตช่องแคบฮอร์มุซขัดขวางการส่งออก (25% ของโลก), ต้นทุน LNG สูงขึ้นดันราคาผลิต",
+uCrisisDetailI: "อุปทานโลกตึงตัวรุนแรงในปี 2569 เสี่ยงขาดแคลนชั่วคราวในไทยที่พึ่งพานำเข้าสูง",
+dCrisisDetailC: "จีนระงับส่งออกถาวรถึงปี 69 เพื่อเสถียรภาพอาหารในประเทศ และราคา Sulfur พุ่งเท่าตัว",
+dCrisisDetailI: "ดันราคา DAP ในเอเชียแตะ $850+ ต่อตัน ซึ่งเป็นสถิติใหม่ในรอบหลายปี",
+mCrisisDetailC: "สงครามรัสเซีย-ยูเครน และการคว่ำบาตรเบลารุส ตัดอุปทานโลกมหาศาล",
+mCrisisDetailI: "ราคาปรับฐานช้าที่สุด พีคสูงสุดในปี 2565 (+96%) และยังทรงตัวสูงต่อเนื่อง",
+tableTitle: "5. ตารางเปรียบเทียบราคาขายปลีกรายปี (บาท/ตัน)",
+thYear: "ปี (พ.ศ.)",
+constTitle: "6. ข้อจำกัดการผลิตแม่ปุ๋ยในไทย",
+constU: "ขาดแคลนก๊าซธรรมชาติในเชิงพาณิชย์ และต้นทุนการลงทุนปิโตรเคมีสูง",
+constD: "ไม่มีแหล่งเหมืองหินฟอสเฟตในประเทศ ต้องนำเข้า 100%",
+constM: "ติดปัญหาผลกระทบ EIA แม้จะมีแหล่งแร่แต่อีสาน",
+cropTitle: "7. สัดส่วนต้นทุนค่าปุ๋ยต่อต้นทุนพืช",
+crop1: "ปาล์ม / ยางพารา", crop2: "มันสำปะหลัง / ข้าวโพด", crop3: "ข้าว",
+timeTitle: "8. ปฏิทินความเสี่ยงและสต็อกไทย (2569)",
+timePeak: "ฤดูปลูกหลักเริ่ม", timeEmpty: "ส.ค. สต็อกเก่าหมด<br>(วิกฤตอุปทาน)",
+indexTitle: "9. ดัชนีราคาพืชผล vs ดัชนีราคาปุ๋ย",
+refTitle: "แหล่งข้อมูลอ้างอิงและบทวิเคราะห์",
+ref1D: "\"วิกฤติการณ์ปุ๋ยเคมีขาดแคลนและสถานการณ์ปุ๋ยเคมีของประเทศไทย\" โดย สมาคมการค้าปุ๋ยและธุรกิจการเกษตรไทย (สถิติราคา หน้า 18, ข้อจำกัดการผลิต หน้า 21)",
+ref2D: "สำนักงานเศรษฐกิจการเกษตร: ฐานข้อมูลต้นทุนการผลิตพืชเศรษฐกิจรายปี และราคาสินค้าเกษตร",
+ref3D: "กรมศุลกากร: รายงานสถิติการนำเข้าสินค้าปุ๋ยเคมีแยกตามรหัสพิกัดศุลกากรและประเทศต้นทาง",
+ref4D: "World Bank Pink Sheet Data: ดัชนีราคาปุ๋ยเคมีในตลาดโลกและดัชนีราคาสินค้าโภคภัณฑ์เกษตร",
+ref5D: "Global Market Intelligence: S&P Global และ ICIS บทวิเคราะห์ห่วงโซ่อุปทานเคมีภัณฑ์สากล",
+annoPre: "ก่อนวิกฤต: ทรงตัว", annoRus: "สงครามรัสเซีย-ยูเครน", annoHor: "วิกฤตช่องแคบฮอร์มุซ",
+labelCrop: "ดัชนีราคาพืชผล", labelFert: "ดัชนีราคาปุ๋ย",
+cTryUrea: ['ซาอุฯ', 'มาเลเซีย', 'กาตาร์', 'โอมาน', 'อื่นๆ'],
+cTryDap: ['ซาอุฯ', 'จีน (Restricted)', 'โมร็อกโก', 'รัสเซีย', 'อื่นๆ'],
+cTryMop: ['แคนาดา', 'เยอรมนี', 'เบลารุส', 'รัสเซีย/อื่นๆ']
+},
+en: {
+mainTitle: "Integrated Strategic Fertilizer Market Analysis",
+subTitle: "Global Crises, Import Sources, and Impacts on Thailand",
+chart1Title: "1. Raw Fertilizer Price Trends (Urea, DAP, MOP)",
+chartMixedTitle: "2. Popular Thai Mixed Formula Price Trends",
+importTitle: "3. Thailand's Fertilizer Import Proportions & Sources",
+impLabelU: "Nitrogen: UREA (46-0-0)", impLabelD: "Phosphorus: DAP (18-46-0)", impLabelM: "Potassium: MOP (0-0-60)",
+importUreaNote: "*40% reliance on Middle East; high risk from Hormuz crisis",
+importDapNote: "*China's export ban significantly impacts global supply",
+importMopNote: "*Severely affected by Russia-Ukraine war & sanctions",
+crisisTitle: "4. Deep Analysis of Global Crises per Fertilizer Type",
+crisisC: "Conflict:", crisisI: "Supply Impact:",
+uCrisisDetailC: "Hormuz Strait blockade (25% world Nitrogen outlet), High LNG production costs",
+uCrisisDetailI: "Severe global supply squeeze in 2026. High risk for import-dependent nations",
+dCrisisDetailC: "China export ban through 2026 to stabilize local food, Sulfur prices doubled",
+dCrisisDetailI: "Pushed Asian DAP prices to record $850+ levels in current year",
+mCrisisDetailC: "Russia-Ukraine war and Belarus sanctions removed critical output from markets",
+mCrisisDetailI: "Longest adjustment period. Prices peaked at +96% in 2022; remaining high",
+tableTitle: "5. Yearly Retail Price Comparison Table (THB/Ton)",
+thYear: "Year",
+constTitle: "6. Why Thailand Cannot Produce Own Raw Fertilizers",
+constU: "Lack of commercial natural gas feedstock and high ammonia plant setup costs",
+constD: "No natural phosphate rock mines; 100% import-dependent",
+constM: "Environmental EIA and community resistance restrict mining in the Northeast",
+cropTitle: "7. Fertilizer Cost Proportion in Total Production",
+crop1: "Oil Palm / Rubber", crop2: "Cassava / Corn", crop3: "Rice",
+timeTitle: "8. 2026 Risk Timeline & Supply Inventory",
+timePeak: "Peak Season Starts", timeEmpty: "Aug: Stock Empty<br>(Supply Crisis)",
+indexTitle: "9. Agri Crop Index vs Fertilizer Index",
+refTitle: "Strategic Data References",
+ref1D: "Thai Fertilizer Association (TFAS): 'Fertilizer Crisis Report' (Price Data P.18, Constraints P.21)",
+ref2D: "Office of Agricultural Economics: Farmgate price and production cost annual database",
+ref3D: "Thai Customs: HS Code-based fertilizer import statistics and origin data",
+ref4D: "World Bank Commodity Pink Sheet: Global fertilizer and agricultural price indices",
+ref5D: "Market Intelligence: S&P Global and ICIS Global chemical supply chain analysis",
+annoPre: "Pre-crisis: Stable", annoRus: "Russia-Ukraine War", annoHor: "Hormuz Strait Crisis",
+labelCrop: "Crop Index", labelFert: "Fertilizer Index",
+cTryUrea: ['Saudi Arabia', 'Malaysia', 'Qatar', 'Oman', 'Others'],
+cTryDap: ['Saudi Arabia', 'China (Restricted)', 'Morocco', 'Russia', 'Others'],
+cTryMop: ['Canada', 'Germany', 'Belarus', 'Russia/Others']
+}
+};
+
+let currentLang = 'th';
+
+function toggleLanguage() {
+currentLang = currentLang === 'th' ? 'en' : 'th';
+document.getElementById('langBtnText').innerText = currentLang === 'th' ? 'EN / English' : 'TH / ภาษาไทย';
+document.querySelectorAll('[data-i18n]').forEach(el => {
+const key = el.getAttribute('data-i18n');
+if (i18n[currentLang][key]) el.innerHTML = i18n[currentLang][key];
+});
+updateCharts();
+generateTable();
+}
+
+// --- Table ---
+function generateTable() {
+const tbody = document.getElementById('tableBody');
+tbody.innerHTML = '';
+const years = currentLang === 'th' ? yearsTH : yearsEN;
+for (let i = 0; i < years.length; i++) {
+const tr = document.createElement('tr');
+tr.className = i % 2 === 0 ? 'bg-white hover:bg-gray-50' : 'bg-gray-50 hover:bg-gray-100';
+let html = `<td class="px-4 py-2 font-semibold text-gray-900">${years[i]}</td>`;
+const order = ['46-0-0', '18-46-0', '0-0-60', '21-0-0', '16-20-0', '16-16-16', '15-15-15', '13-13-21'];
+order.forEach(id => {
+const fert = [...rawFertilizers, ...mixedFertilizers].find(f => f.id === id);
+const val = fert.data[i].toLocaleString();
+let cls = (id === '46-0-0' || id === '18-46-0' || id === '0-0-60') ? 'font-bold bg-blue-50/20' : '';
+html += `<td class="px-2 py-2 text-center border-l border-gray-200 ${cls}">${val}</td>`;
+});
+tr.innerHTML = html;
+tbody.appendChild(tr);
+}
+}
+
+// --- Charts Config ---
+const getLineOptions = () => ({
+responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+plugins: {
+legend: { position: 'top', labels: { font: { family: "'Prompt', sans-serif", size: 10 }, usePointStyle: true, boxWidth: 6 } },
+annotation: { annotations: {
+b1: { type: 'box', xMin: 0, xMax: 3, backgroundColor: 'rgba(203, 220, 255, 0.1)', borderWidth: 0, label: { display: true, content: i18n[currentLang].annoPre, position: 'start', color: '#94a3b8', font: { size: 9 } } },
+l1: { type: 'line', xMin: 5, xMax: 5, borderColor: '#ef4444', borderWidth: 1, borderDash: [4,4], label: { display: true, content: i18n[currentLang].annoRus, position: 'start', font: { size: 8 } } },
+l2: { type: 'line', xMin: 9, xMax: 9, borderColor: '#f97316', borderWidth: 1, borderDash: [4,4], label: { display: true, content: i18n[currentLang].annoHor, position: 'center', font: { size: 8 } } }
+}}
+},
+scales: { y: { ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 9 } } } }
+});
+
+const ctxRaw = document.getElementById('rawTrendChart').getContext('2d');
+let rawChart = new Chart(ctxRaw, { type: 'line', data: { labels: yearsTH, datasets: rawFertilizers.map(f => ({ label: f.label, data: f.data, borderColor: f.color, backgroundColor: f.color, borderWidth: 2.5, pointRadius: 1.5, tension: 0.3 })) }, options: getLineOptions() });
+
+const ctxMix = document.getElementById('mixedTrendChart').getContext('2d');
+let mixedChart = new Chart(ctxMix, { type: 'line', data: { labels: yearsTH, datasets: mixedFertilizers.map(f => ({ label: f.label, data: f.data, borderColor: f.color, backgroundColor: f.color, borderWidth: 2, pointRadius: 1, tension: 0.3 })) }, options: getLineOptions() });
+
+const getDoughnutOptions = () => ({
+responsive: true, maintainAspectRatio: false,
+plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 9 } } } }
+});
+
+const ctxU = document.getElementById('importUreaChart').getContext('2d');
+let uPie = new Chart(ctxU, { type: 'doughnut', data: { labels: i18n.th.cTryUrea, datasets: [{ data: [35, 20, 15, 12, 18], backgroundColor: ['#1e40af', '#3b82f6', '#60a5fa', '#93c5fd', '#e2e8f0'] }] }, options: getDoughnutOptions() });
+const ctxD = document.getElementById('importDapChart').getContext('2d');
+let dPie = new Chart(ctxD, { type: 'doughnut', data: { labels: i18n.th.cTryDap, datasets: [{ data: [30, 25, 20, 10, 15], backgroundColor: ['#065f46', '#10b981', '#34d399', '#6ee7b7', '#e2e8f0'] }] }, options: getDoughnutOptions() });
+const ctxM = document.getElementById('importMopChart').getContext('2d');
+let mPie = new Chart(ctxM, { type: 'doughnut', data: { labels: i18n.th.cTryMop, datasets: [{ data: [45, 15, 12, 8, 20], backgroundColor: ['#9d174d', '#ec4899', '#f472b6', '#f9a8d4', '#e2e8f0'] }] }, options: getDoughnutOptions() });
+
+const ctxIdx = document.getElementById('indexChart').getContext('2d');
+let idxChart = new Chart(ctxIdx, {
+type: 'line',
+data: { labels: yearsTH, datasets: [
+{ label: i18n.th.labelFert, data: [80, 85, 82, 80, 150, 280, 170, 140, 160, 220], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.05)', borderWidth: 2, fill: true, tension: 0.4 },
+{ label: i18n.th.labelCrop, data: [90, 92, 88, 95, 120, 150, 130, 135, 140, 165], borderColor: '#22c55e', backgroundColor: 'rgba(34, 197, 94, 0.05)', borderWidth: 2, fill: true, tension: 0.4 }
+]},
+options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } } }
+});
+
+function updateCharts() {
+const lbls = currentLang === 'th' ? yearsTH : yearsEN;
+[rawChart, mixedChart].forEach(c => {
+c.data.labels = lbls;
+const ann = c.options.plugins.annotation.annotations;
+ann.b1.label.content = i18n[currentLang].annoPre;
+ann.l1.label.content = i18n[currentLang].annoRus;
+ann.l2.label.content = i18n[currentLang].annoHor;
+c.update();
+});
+idxChart.data.labels = lbls;
+idxChart.data.datasets[0].label = i18n[currentLang].labelFert;
+idxChart.data.datasets[1].label = i18n[currentLang].labelCrop;
+uPie.data.labels = i18n[currentLang].cTryUrea;
+dPie.data.labels = i18n[currentLang].cTryDap;
+mPie.data.labels = i18n[currentLang].cTryMop;
+[rawChart, mixedChart, idxChart, uPie, dPie, mPie].forEach(c => c.update());
+}
+
+generateTable();
+</script>
+</body>
+</html>
